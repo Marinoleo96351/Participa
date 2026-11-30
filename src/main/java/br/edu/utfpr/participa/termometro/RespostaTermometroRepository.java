@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface RespostaTermometroRepository extends JpaRepository<RespostaTermometro, RespostaTermometroId> {
@@ -15,7 +16,16 @@ public interface RespostaTermometroRepository extends JpaRepository<RespostaTerm
     // Só somas por opção: nunca devolve quem respondeu.
     @Query("select r.opcao as opcao, count(r) as total "
             + "from RespostaTermometro r where r.id.termometroId = :termometroId group by r.opcao")
-    java.util.List<ContagemOpcao> contarPorOpcao(@Param("termometroId") Long termometroId);
+    List<ContagemOpcao> contarPorOpcao(@Param("termometroId") Long termometroId);
+
+    // US02: total de respostas de termômetro numa aula (só número, nunca por pessoa).
+    @Query("select count(r) from RespostaTermometro r where r.termometro.aula.id = :aulaId")
+    long contarPorAula(@Param("aulaId") Long aulaId);
+
+    // US02: quantos termômetros o estudante respondeu numa turma (só o próprio número).
+    @Query("select count(r) from RespostaTermometro r "
+            + "where r.usuario.id = :usuarioId and r.termometro.aula.turma.id = :turmaId")
+    long contarRespondidosPorUsuarioNaTurma(@Param("usuarioId") Long usuarioId, @Param("turmaId") Long turmaId);
 
     interface ContagemOpcao {
 
