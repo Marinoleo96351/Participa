@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
@@ -32,6 +33,9 @@ public class Turma {
 
     @Column(name = "fim_semestre", nullable = false)
     private LocalDate fimSemestre;
+
+    @Column(name = "dados_apagados_em")
+    private Instant dadosApagadosEm;
 
     protected Turma() {
     }
@@ -61,5 +65,13 @@ public class Turma {
 
     public LocalDate getFimSemestre() {
         return fimSemestre;
+    }
+
+    public Instant getDadosApagadosEm() {
+        return dadosApagadosEm;
+    }
+
+    public void marcarDadosApagadosEm(Instant instante) {
+        this.dadosApagadosEm = instante;
     }
 }

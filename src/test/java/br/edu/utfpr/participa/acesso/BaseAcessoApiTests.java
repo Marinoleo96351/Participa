@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -132,11 +133,15 @@ class BaseAcessoApiTests {
     }
 
     private Usuario criarEstudante(String email) {
-        return usuarioRepository.save(new Usuario("Estudante", email, passwordEncoder.encode(SENHA), Perfil.ESTUDANTE));
+        Usuario usuario = new Usuario("Estudante", email, passwordEncoder.encode(SENHA), Perfil.ESTUDANTE);
+        usuario.registrarAceiteTermo(Instant.now());
+        return usuarioRepository.save(usuario);
     }
 
     private Usuario criarProfessor(String email) {
-        return usuarioRepository.save(new Usuario("Professor", email, passwordEncoder.encode(SENHA), Perfil.PROFESSOR));
+        Usuario usuario = new Usuario("Professor", email, passwordEncoder.encode(SENHA), Perfil.PROFESSOR);
+        usuario.registrarAceiteTermo(Instant.now());
+        return usuarioRepository.save(usuario);
     }
 
     private MockHttpSession logarComo(Usuario usuario) throws Exception {

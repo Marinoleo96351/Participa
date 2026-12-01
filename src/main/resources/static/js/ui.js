@@ -25,7 +25,7 @@
     return toast;
   }
 
-  function abrirDialogo({ titulo, conteudo = "", acoes = [] } = {}) {
+  function abrirDialogo({ titulo, conteudo = "", acoes = [], role = "dialog" } = {}) {
     if (!titulo) throw new TypeError("O diálogo precisa de um título.");
     const focoAnterior = document.activeElement;
     const numero = ++sequenciaDialogo;
@@ -36,7 +36,7 @@
     backdrop.className = "dialog-backdrop";
     const dialogo = document.createElement("section");
     dialogo.className = "dialog";
-    dialogo.setAttribute("role", "dialog");
+    dialogo.setAttribute("role", role);
     dialogo.setAttribute("aria-modal", "true");
     dialogo.setAttribute("aria-labelledby", tituloId);
     dialogo.setAttribute("aria-describedby", corpoId);

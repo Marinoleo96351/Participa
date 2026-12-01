@@ -1,6 +1,7 @@
 package br.edu.utfpr.participa.termometro;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -10,6 +11,17 @@ import java.util.Optional;
 public interface RespostaTermometroRepository extends JpaRepository<RespostaTermometro, RespostaTermometroId> {
 
     boolean existsById_TermometroIdAndId_UsuarioId(Long termometroId, Long usuarioId);
+
+    @Query("select count(r) from RespostaTermometro r where r.termometro.aula.turma.id = :turmaId")
+    long contarNaTurma(@Param("turmaId") Long turmaId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("delete from RespostaTermometro r where r.usuario.id = :usuarioId and r.termometro.aula.turma.id = :turmaId")
+    int excluirDoUsuarioNaTurma(@Param("usuarioId") Long usuarioId, @Param("turmaId") Long turmaId);
+
+    @Modifying(flushAutomatically = true)
+    @Query("delete from RespostaTermometro r where r.termometro.aula.turma.id = :turmaId")
+    int excluirDaTurma(@Param("turmaId") Long turmaId);
 
     Optional<RespostaTermometro> findById_TermometroIdAndId_UsuarioId(Long termometroId, Long usuarioId);
 

@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -128,6 +129,8 @@ class ApoioApiTests {
         Duvida duvida = enviarDuvida(aula, autor);
         Usuario estudanteDeFora = usuarioRepository.save(new Usuario(
                 "De Fora", "defora5@alunos.utfpr.edu.br", passwordEncoder.encode(SENHA), Perfil.ESTUDANTE));
+        estudanteDeFora.registrarAceiteTermo(Instant.now());
+        usuarioRepository.save(estudanteDeFora);
         MockHttpSession sessao = logarComo(estudanteDeFora);
 
         apoiar(duvida, sessao).andExpect(status().isForbidden());
@@ -146,6 +149,8 @@ class ApoioApiTests {
         Usuario professor = usuarioRepository.save(new Usuario(
                 "Professora", "professora" + System.nanoTime() + "@utfpr.edu.br",
                 passwordEncoder.encode(SENHA), Perfil.PROFESSOR));
+        professor.registrarAceiteTermo(Instant.now());
+        usuarioRepository.save(professor);
         Turma turma = turmaRepository.save(new Turma(
                 "Turma de teste", codigoUnico(), professor, LocalDate.now().plusMonths(1)));
         return aulaRepository.save(new Aula(turma, 1, "Aula de teste", LocalDate.now(), SituacaoAula.ABERTA));
@@ -158,6 +163,8 @@ class ApoioApiTests {
     private Usuario matricular(Turma turma, String email) {
         Usuario estudante = usuarioRepository.save(new Usuario(
                 "Estudante", email, passwordEncoder.encode(SENHA), Perfil.ESTUDANTE));
+        estudante.registrarAceiteTermo(Instant.now());
+        usuarioRepository.save(estudante);
         matriculaRepository.save(new Matricula(turma, estudante));
         return estudante;
     }

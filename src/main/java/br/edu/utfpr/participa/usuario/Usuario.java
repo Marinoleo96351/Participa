@@ -35,6 +35,12 @@ public class Usuario {
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
+    @Column(name = "aceite_termo_em")
+    private Instant aceiteTermoEm;
+
+    @Column(name = "orientacao_vista_em")
+    private Instant orientacaoVistaEm;
+
     protected Usuario() {
     }
 
@@ -68,5 +74,25 @@ public class Usuario {
 
     public Instant getCriadoEm() {
         return criadoEm;
+    }
+
+    public Instant getAceiteTermoEm() {
+        return aceiteTermoEm;
+    }
+
+    public Instant getOrientacaoVistaEm() {
+        return orientacaoVistaEm;
+    }
+
+    public boolean isAceiteTermo() {
+        return aceiteTermoEm != null;
+    }
+
+    public boolean isOrientacaoVista() {
+        return orientacaoVistaEm != null;
+    }
+
+    public void registrarAceiteTermo(Instant instante) {
+        if (aceiteTermoEm == null) aceiteTermoEm = instante;
     }
 }
