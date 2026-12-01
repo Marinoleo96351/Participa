@@ -25,8 +25,6 @@ let aulaAberta = true;
 let diferencaRelogio = 0;
 let temporizador = null;
 
-// Pedaços da tela que são atualizados sem refazer o cartão
-// (assim o professor não perde o número digitado a cada 3 s).
 let tituloCartao;
 let areaAbrir;
 let campoDuracao;
@@ -34,8 +32,22 @@ let areaAberto;
 let textoContagem;
 let areaResultado;
 let textoRespondidos;
-let linhas;
+let blocoBarras;
+let botaoProjetar;
 let mensagemErro;
+
+// Modo projeção
+let sobreposicao = null;
+let projecaoContagem;
+let projecaoRespondidos;
+let projecaoBarras;
+let botaoQuePediu = null;
+
+const OPCOES = [
+  ["Entendi", "entendi", "var(--color-success, #2e9d5b)"],
+  ["Entendi em parte", "parcial", "var(--color-warning, #d99a1e)"],
+  ["Não entendi", "naoEntendi", "var(--color-danger, #d64545)"]
+];
 
 function restanteSegundos() {
   const fim = Date.parse(termometro.abertoEm) + termometro.duracaoSegundos * 1000;
@@ -51,6 +63,45 @@ function mostrarErro(texto) {
   mensagemErro.hidden = !texto;
 }
 
+// Desenha as barras num contêiner. "grande" é usado no modo projeção.
+// Rótulo e percentual ficam sempre em texto, então a informação não depende só da cor.
+function desenharBarras(destino, r, grande) {
+  const altura = grande ? "28px" : "12px";
+  const fonte = grande ? "28px" : "inherit";
+  destino.replaceChildren(
+    ...OPCOES.map(([rotulo, chave, cor]) => {
+      const valor = r[chave];
+      const pct = percentual(valor, r.respostas);
+
+      const linha = elemento("div");
+      linha.style.marginTop = grande ? "20px" : "10px";
+
+      const texto = elemento("div", "", `${rotulo}: ${pct}% (${valor})`);
+      texto.style.fontSize = fonte;
+      texto.style.fontVariantNumeric = "tabular-nums";
+      texto.style.marginBottom = "4px";
+
+      const trilho = elemento("div");
+      trilho.style.height = altura;
+      trilho.style.borderRadius = "999px";
+      trilho.style.background = "var(--color-border, #e3e3e3)";
+      trilho.style.overflow = "hidden";
+      trilho.setAttribute("role", "img");
+      trilho.setAttribute("aria-label", `${rotulo}: ${pct}%`);
+
+      const preenchimento = elemento("div");
+      preenchimento.style.height = "100%";
+      preenchimento.style.width = `${pct}%`;
+      preenchimento.style.background = cor;
+      preenchimento.style.transition = "width .4s";
+
+      trilho.append(preenchimento);
+      linha.append(texto, trilho);
+      return linha;
+    })
+  );
+}
+
 function desenhar() {
   const ativo = estaAtivo();
 
@@ -60,6 +111,7 @@ function desenhar() {
 
   if (!termometro) {
     tituloCartao.textContent = "Termômetro";
+    if (sobreposicao && !sobreposicao.hidden) fecharProjecao();
     return;
   }
 
@@ -69,21 +121,72 @@ function desenhar() {
   const r = termometro.resultado;
   if (!r) return;
 
-  textoRespondidos.textContent =
+  const resumo =
     `${r.respostas} de ${r.matriculados} estudantes responderam${ativo ? "" : " · encerrado"}`;
+  textoRespondidos.textContent = resumo;
+  desenharBarras(blocoBarras, r, false);
 
-  const dados = [
-    ["Entendi", r.entendi],
-    ["Entendi em parte", r.parcial],
-    ["Não entendi", r.naoEntendi]
-  ];
-  linhas.replaceChildren(
-    ...dados.map(([rotulo, valor]) => {
-      const li = elemento("li", "", `${rotulo}: ${valor} (${percentual(valor, r.respostas)}%)`);
-      li.style.fontVariantNumeric = "tabular-nums";
-      return li;
-    })
-  );
+  if (sobreposicao && !sobreposicao.hidden) {
+    projecaoContagem.textContent = ativo ? formatarContagem(restanteSegundos()) : "Encerrado";
+    projecaoRespondidos.textContent = resumo;
+    desenharBarras(projecaoBarras, r, true);
+  }
+}
+
+function abrirProjecao(botao) {
+  if (!termometro || !termometro.resultado) return;
+  botaoQuePediu = botao;
+  sobreposicao.hidden = false;
+  desenhar();
+  sobreposicao.querySelector("button").focus();
+}
+
+function fecharProjecao() {
+  sobreposicao.hidden = true;
+  if (botaoQuePediu) botaoQuePediu.focus();
+}
+
+function montarProjecao() {
+  sobreposicao = elemento("div");
+  sobreposicao.hidden = true;
+  sobreposicao.setAttribute("role", "dialog");
+  sobreposicao.setAttribute("aria-modal", "true");
+  sobreposicao.setAttribute("aria-label", "Resultado do termômetro em modo projeção");
+  sobreposicao.style.position = "fixed";
+  sobreposicao.style.inset = "0";
+  sobreposicao.style.zIndex = "1000";
+  sobreposicao.style.background = "var(--color-bg, #fff)";
+  sobreposicao.style.padding = "40px";
+  sobreposicao.style.overflow = "auto";
+
+  const botaoFechar = elemento("button", "btn btn-secondary", "Fechar (Esc)");
+  botaoFechar.type = "button";
+  botaoFechar.addEventListener("click", fecharProjecao);
+
+  projecaoContagem = elemento("div");
+  projecaoContagem.style.fontSize = "56px";
+  projecaoContagem.style.fontWeight = "600";
+  projecaoContagem.style.fontVariantNumeric = "tabular-nums";
+  projecaoContagem.style.margin = "24px 0 8px";
+
+  projecaoRespondidos = elemento("p", "text-muted");
+  projecaoRespondidos.style.fontSize = "24px";
+  projecaoRespondidos.setAttribute("aria-live", "polite");
+
+  projecaoBarras = elemento("div");
+
+  sobreposicao.append(botaoFechar, projecaoContagem, projecaoRespondidos, projecaoBarras);
+  document.body.append(sobreposicao);
+
+  // Esc fecha; Tab fica preso dentro da sobreposição (só há um botão).
+  document.addEventListener("keydown", (evento) => {
+    if (sobreposicao.hidden) return;
+    if (evento.key === "Escape") fecharProjecao();
+    if (evento.key === "Tab") {
+      evento.preventDefault();
+      sobreposicao.querySelector("button").focus();
+    }
+  });
 }
 
 async function atualizar() {
@@ -140,7 +243,6 @@ function montar() {
   tituloCartao = elemento("h2", "card-title", "Termômetro");
   cabecalho.append(window.ParticipaIcones.criar("thermometer-simple"), tituloCartao);
 
-  // Abrir um termômetro novo
   areaAbrir = elemento("div");
   areaAbrir.style.display = "flex";
   areaAbrir.style.alignItems = "flex-end";
@@ -163,7 +265,6 @@ function montar() {
   botaoAbrir.addEventListener("click", () => abrirTermometro(botaoAbrir));
   areaAbrir.append(campo, botaoAbrir);
 
-  // Termômetro aberto: contagem e botão de encerrar
   areaAberto = elemento("div");
   areaAberto.style.display = "flex";
   areaAberto.style.alignItems = "center";
@@ -178,16 +279,18 @@ function montar() {
   botaoEncerrar.addEventListener("click", () => encerrarAgora(botaoEncerrar));
   areaAberto.append(textoContagem, botaoEncerrar);
 
-  // Resultado em números (as barras vêm na US08)
+  // Resultado em barras + botão do modo projeção
   areaResultado = elemento("div");
   areaResultado.style.marginTop = "12px";
   areaResultado.hidden = true;
   textoRespondidos = elemento("p", "text-muted");
   textoRespondidos.setAttribute("aria-live", "polite");
-  linhas = elemento("ul");
-  linhas.style.margin = "8px 0 0";
-  linhas.style.paddingLeft = "20px";
-  areaResultado.append(textoRespondidos, linhas);
+  blocoBarras = elemento("div");
+  botaoProjetar = elemento("button", "btn btn-secondary", "Projetar resultado");
+  botaoProjetar.type = "button";
+  botaoProjetar.style.marginTop = "16px";
+  botaoProjetar.addEventListener("click", () => abrirProjecao(botaoProjetar));
+  areaResultado.append(textoRespondidos, blocoBarras, botaoProjetar);
 
   mensagemErro = elemento("p", "form-error");
   mensagemErro.setAttribute("role", "alert");
@@ -198,6 +301,8 @@ function montar() {
   const reservada = document.querySelector(".teacher-aula-placeholder");
   if (reservada) reservada.before(cartao);
   else (document.querySelector(".teacher-page") || document.querySelector(".app-content")).append(cartao);
+
+  montarProjecao();
 }
 
 function iniciar(aula) {
@@ -207,7 +312,6 @@ function iniciar(aula) {
   aulaAberta = aula.situacao === "ABERTA";
   montar();
 
-  // Contagem regressiva que anda de 1 em 1 segundo
   temporizador = window.setInterval(() => {
     if (termometro) desenhar();
   }, 1000);
@@ -219,6 +323,5 @@ function iniciar(aula) {
   polling.iniciar({ imediato: true });
 }
 
-// O professor-aula.js avisa quando a aula foi carregada.
 document.addEventListener("participa:aula-carregada", (evento) => iniciar(evento.detail.aula));
 if (window.ParticipaAulaAtual) iniciar(window.ParticipaAulaAtual);
