@@ -15,11 +15,11 @@ public interface RespostaTermometroRepository extends JpaRepository<RespostaTerm
     @Query("select count(r) from RespostaTermometro r where r.termometro.aula.turma.id = :turmaId")
     long contarNaTurma(@Param("turmaId") Long turmaId);
 
-    @Modifying(flushAutomatically = true)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from RespostaTermometro r where r.usuario.id = :usuarioId and r.termometro.aula.turma.id = :turmaId")
     int excluirDoUsuarioNaTurma(@Param("usuarioId") Long usuarioId, @Param("turmaId") Long turmaId);
 
-    @Modifying(flushAutomatically = true)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from RespostaTermometro r where r.termometro.aula.turma.id = :turmaId")
     int excluirDaTurma(@Param("turmaId") Long turmaId);
 

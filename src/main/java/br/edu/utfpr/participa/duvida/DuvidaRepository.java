@@ -25,7 +25,7 @@ public interface DuvidaRepository extends JpaRepository<Duvida, Long> {
     @Query("select count(d) from Duvida d where d.aula.turma.id = :turmaId")
     long contarNaTurma(@Param("turmaId") Long turmaId);
 
-    @Modifying(flushAutomatically = true)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Duvida d where d.id in :ids")
     int excluirPorIds(@Param("ids") List<Long> ids);
 }

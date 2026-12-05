@@ -25,7 +25,7 @@ public class FiltroAceiteTermo extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String caminho = request.getServletPath();
+        String caminho = request.getRequestURI();
         return !caminho.startsWith("/api/")
                 || caminho.startsWith("/api/auth/")
                 || ("GET".equals(request.getMethod()) && "/api/eu".equals(caminho))
