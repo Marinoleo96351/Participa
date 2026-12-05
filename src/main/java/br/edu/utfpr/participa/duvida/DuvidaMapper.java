@@ -18,7 +18,7 @@ public class DuvidaMapper {
                 apoios,
                 apoiadaPorMim,
                 duvida.isRespondida(),
-                null,
+                duvida.getTema() == null ? null : duvida.getTema().getId(),
                 duvida.isPosAula(),
                 duvida.getStatus().name(),
                 duvida.getTermoRetido(),
