@@ -1,6 +1,7 @@
 package br.edu.utfpr.participa.duvida;
 
 import br.edu.utfpr.participa.aula.Aula;
+import br.edu.utfpr.participa.tema.Tema;
 import br.edu.utfpr.participa.usuario.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -52,6 +53,10 @@ public class Duvida {
 
     @Column(name = "criada_em", nullable = false)
     private Instant criadaEm;
+
+    @ManyToOne
+    @JoinColumn(name = "tema_id")
+    private Tema tema;
 
     protected Duvida() {
     }
@@ -109,5 +114,14 @@ public class Duvida {
 
     public Instant getCriadaEm() {
         return criadaEm;
+    }
+
+    public Tema getTema() {
+        return tema;
+    }
+
+    // tema nulo = volta para "Sem tema".
+    public void moverParaTema(Tema tema) {
+        this.tema = tema;
     }
 }
