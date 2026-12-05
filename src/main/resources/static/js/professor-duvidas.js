@@ -15,6 +15,7 @@ let iniciado = false;
 let aulaId = null;
 let duvidasAtuais = [];
 let chaveRenderizada = null;
+let nomesTemas = new Map();
 
 let listaEl;
 
@@ -47,6 +48,8 @@ function montarItem(duvida) {
   meta.append(elemento("span", "", duvida.anonima ? "Anônima" : duvida.autorNome || "Identificada"));
   meta.append(elemento("span", "", `· ${formatoHora(duvida.criadaEm)}`));
   if (duvida.posAula) meta.append(elemento("span", "tag tag-neutral", "Pós-aula"));
+  const nomeTema = duvida.temaId != null ? nomesTemas.get(duvida.temaId) : null;
+  if (nomeTema) meta.append(elemento("span", "tag tag-accent", `Tema: ${nomeTema}`));
   corpo.append(meta);
 
   const botaoRespondida = elemento("button", `btn ${duvida.respondida ? "btn-secondary" : "btn-primary"}`);
@@ -73,9 +76,13 @@ function desenharLista() {
 }
 
 async function atualizar() {
-  const estado = await api("GET", `/api/aulas/${encodeURIComponent(aulaId)}/estado`);
+  const [estado, temas] = await Promise.all([
+    api("GET", `/api/aulas/${encodeURIComponent(aulaId)}/estado`),
+    api("GET", `/api/professor/aulas/${encodeURIComponent(aulaId)}/temas`)
+  ]);
+  nomesTemas = new Map(temas.map((t) => [t.id, t.nome]));
   duvidasAtuais = estado.duvidas;
-  const chave = JSON.stringify(estado.duvidas);
+  const chave = JSON.stringify([estado.duvidas, temas]);
   if (chave !== chaveRenderizada) {
     chaveRenderizada = chave;
     desenharLista();
@@ -91,6 +98,10 @@ function montar() {
   const cabecalho = elemento("div", "duvidas-lista-head");
   cabecalho.append(elemento("h2", "card-title", "Dúvidas da aula"));
   cabecalho.append(elemento("span", "text-muted", "Mais apoiadas primeiro · respondidas no fim · atualiza a cada 3 s"));
+
+  const organizar = elemento("a", "btn btn-secondary", "Organizar por tema →");
+  organizar.href = `/pages/professor/painel.html?aulaId=${encodeURIComponent(aulaId)}`;
+  cabecalho.append(organizar);
 
   listaEl = document.createElement("ul");
   listaEl.className = "duvidas-lista";
