@@ -1,5 +1,6 @@
 import { api } from "/js/api.js";
 import { aoCarregar } from "/js/fluxo-acesso.js";
+import { iniciarPrivacidade } from "/js/historico-privacidade.js";
 
 function elemento(tag, classe = "", texto = "") {
   const no = document.createElement(tag);
@@ -36,6 +37,7 @@ aoCarregar(async () => {
   erro.hidden = true;
   secao.append(titulo, aviso, erro);
   pagina.append(secao);
+  iniciarPrivacidade();
 
   try {
     const turmas = await api("GET", "/api/eu/turmas");

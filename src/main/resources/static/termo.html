@@ -3,20 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Primeiro acesso — Participa</title>
+  <title>Termo de uso e privacidade — Participa</title>
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/app.css">
-  <script type="module" src="/js/paginas-provisorias.js"></script>
+  <script defer src="/js/icones.js"></script>
+  <script type="module" src="/js/termo.js"></script>
 </head>
 <body data-etapa="termo">
-  <main class="access-page access-page-wide">
+  <main class="access-page privacy-page">
     <header class="access-heading">
       <h6 class="access-kicker">Primeiro acesso · 1 de 2</h6>
       <h1>Termo de uso e privacidade</h1>
-      <p class="text-muted">Esta tela será completada na etapa de privacidade. Por enquanto, você pode seguir para a orientação.</p>
     </header>
-    <p id="erro-provisorio" class="form-error" role="alert" hidden></p>
-    <button id="continuar-provisorio" class="btn btn-primary access-submit" type="button">Continuar</button>
+    <section class="privacy-terms" aria-label="Resumo do termo de privacidade">
+      <article class="privacy-term">
+        <span class="privacy-icon" aria-hidden="true"></span>
+        <div><h2>O que guardamos.</h2><p>Nome, e-mail institucional, suas dúvidas, apoios e respostas ao termômetro.</p></div>
+      </article>
+      <article class="privacy-term">
+        <span class="privacy-icon" aria-hidden="true"></span>
+        <div><h2>Como funciona o anonimato.</h2><p>Em uma dúvida anônima, nenhuma tela mostra seu nome, e-mail ou RA, nem ao professor. O autor fica registrado no banco de dados para você ver seu histórico, não apoiar duas vezes e excluir suas contribuições. Quem administra o banco consegue vê-lo.</p></div>
+      </article>
+      <article class="privacy-term">
+        <span class="privacy-icon" aria-hidden="true"></span>
+        <div><h2>Sem ranques.</h2><p>O professor vê apenas números da turma inteira. Ninguém vê quantas vezes você participou.</p></div>
+      </article>
+      <article class="privacy-term">
+        <span class="privacy-icon" aria-hidden="true"></span>
+        <div><h2>Por quanto tempo.</h2><p>No fim do semestre de cada turma, na data cadastrada pelo professor, dúvidas, apoios e respostas são apagados e ficam só os totais. Você pode excluir suas contribuições antes, em Meu histórico.</p></div>
+      </article>
+    </section>
+    <form id="form-termo" class="privacy-acceptance">
+      <label class="privacy-checkbox"><input id="aceite-termo" type="checkbox" required><span>Li e entendi o termo</span></label>
+      <p id="erro-termo" class="form-error" role="alert" aria-live="assertive" hidden></p>
+      <button id="aceitar-termo" class="btn btn-primary access-submit" type="submit" disabled>Aceito</button>
+    </form>
   </main>
 </body>
 </html>

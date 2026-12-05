@@ -12,7 +12,7 @@ public class UsuarioMapper {
                 usuario.getNome(),
                 usuario.getEmail(),
                 usuario.getPerfil().name(),
-                false,
-                false);
+                usuario.isAceiteTermo(),
+                usuario.isOrientacaoVista());
     }
 }
