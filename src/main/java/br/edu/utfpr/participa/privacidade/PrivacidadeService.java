@@ -100,6 +100,7 @@ public class PrivacidadeService {
             apoioRepository.excluirDaTurma(turma.getId());
             if (!idsDasDuvidas.isEmpty()) duvidaRepository.excluirPorIds(idsDasDuvidas);
             turma.marcarDadosApagadosEm(Instant.now());
+            turmaRepository.save(turma);
             processadas++;
         }
         return processadas;

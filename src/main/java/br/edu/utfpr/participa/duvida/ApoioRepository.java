@@ -43,15 +43,15 @@ public interface ApoioRepository extends JpaRepository<Apoio, ApoioId> {
     @Query("select count(a) from Apoio a where a.duvida.aula.turma.id = :turmaId")
     long contarNaTurma(@Param("turmaId") Long turmaId);
 
-    @Modifying(flushAutomatically = true)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Apoio a where a.duvida.id in :duvidaIds")
     int excluirDasDuvidas(@Param("duvidaIds") List<Long> duvidaIds);
 
-    @Modifying(flushAutomatically = true)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Apoio a where a.usuario.id = :usuarioId and a.duvida.aula.turma.id = :turmaId")
     int excluirFeitosPeloUsuarioNaTurma(@Param("usuarioId") Long usuarioId, @Param("turmaId") Long turmaId);
 
-    @Modifying(flushAutomatically = true)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Apoio a where a.duvida.aula.turma.id = :turmaId")
     int excluirDaTurma(@Param("turmaId") Long turmaId);
 }
