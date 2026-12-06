@@ -52,6 +52,9 @@
     raiz.className = "app-root";
     raiz.replaceChildren();
 
+    const pular = elemento("a", "skip-link", "Saltar para o conteúdo");
+    pular.href = "#conteudo-principal";
+
     const cabecalho = elemento("header", "app-header");
     const marca = elemento("a", "app-brand");
     marca.href = "/";
@@ -84,7 +87,7 @@
     main.append(bloco);
 
     layout.append(aside, main);
-    raiz.append(cabecalho, layout);
+    raiz.append(pular, cabecalho, layout);
     document.title = `${pagina.rotulo} — Participa`;
   }
 

@@ -28,6 +28,14 @@ body {
   background: radial-gradient(1200px 500px at 0% -10%, var(--color-accent-900), transparent 70%), var(--color-bg);
 }
 .app-root { min-height: 100vh; }
+
+.skip-link {
+  position: absolute; top: -40px; left: var(--space-2); z-index: 100;
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm);
+  background: var(--color-surface); color: var(--color-text);
+  transition: top .15s;
+}
+.skip-link:focus-visible { top: var(--space-2); }
 .app-header {
   display: flex;
   align-items: center;
