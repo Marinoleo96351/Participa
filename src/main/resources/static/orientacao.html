@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orientação — Participa</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script defer src="/js/icones.js"></script>
+  <script type="module" src="/js/orientacao.js"></script>
+</head>
+<body>
+  <main class="access-page orientacao-page" aria-labelledby="titulo-orientacao" hidden>
+    <header class="orientacao-cabecalho">
+      <div class="orientacao-progresso-cabecalho">
+        <h1 id="titulo-orientacao" class="access-kicker">Como funciona · 1 de 3</h1>
+        <div id="progresso-orientacao" class="orientacao-progresso" role="progressbar" aria-label="Progresso da orientação" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"></div>
+      </div>
+    </header>
+    <section id="passo-orientacao" class="orientacao-passo" aria-live="polite" aria-labelledby="titulo-passo"></section>
+    <p id="erro-orientacao" class="form-error" role="alert" hidden></p>
+    <nav class="orientacao-acoes" aria-label="Controles da orientação">
+      <button id="proximo-passo" class="btn btn-primary" type="button">Próximo</button>
+      <button id="voltar-passo" class="btn btn-secondary" type="button" hidden>Voltar</button>
+      <button id="pular-orientacao" class="btn btn-ghost orientacao-pular" type="button">Pular</button>
+    </nav>
+  </main>
+</body>
+</html>
