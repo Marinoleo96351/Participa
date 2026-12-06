@@ -96,12 +96,15 @@ Visibilidade de DuvidaDTO: estudante recebe PUBLICADA e as próprias PENDENTE; p
 | GET | /api/professor/aulas/{id}/painel | PROFESSOR | — | [{temaId,nome,duvidas,apoios,itens:[DuvidaDTO]}], "Sem tema" por último | 19 |
 | GET | /api/professor/aulas/{id}/resumo | PROFESSOR | — | {tipo:PREVIA\|FINAL,prazo,geradoEm,totais:{duvidas,apoios,posAula},temas,termometros} | 22 |
 | GET | /api/moderacao/aulas/{id}/pendentes | PROFESSOR/MONITOR | — | [DuvidaDTO com termoRetido] | 18 |
+| GET | /api/moderacao/turmas | PROFESSOR/MONITOR | — | [{id,nome,aulas:[{id,numero,titulo,situacao}]}] | 18 |
+| GET | /api/moderacao/pendentes/contagem | PROFESSOR/MONITOR | — | número | 18 |
 | GET | /api/moderacao/aulas/{id}/publicadas | PROFESSOR/MONITOR | — | {duvidas,ocultadas} | 18 |
 | PATCH | /api/moderacao/duvidas/{id}/publicar | PROFESSOR/MONITOR | — | DuvidaDTO | 18 |
 | PATCH | /api/moderacao/duvidas/{id}/ocultar | PROFESSOR/MONITOR | — | DuvidaDTO | 18 |
 | GET/POST | /api/moderacao/termos | PROFESSOR/MONITOR | {termo} | [{id,termo}] / 201 | 18 |
 | DELETE | /api/moderacao/termos/{id} | PROFESSOR/MONITOR | — | 204 | 18 |
 | POST | /api/professor/turmas/{id}/monitores | PROFESSOR | {email} | 201 · 404 usuário não encontrado | 18 |
+| GET | /api/professor/turmas/{id}/monitores | PROFESSOR | — | [MonitorDTO] | 18 |
 | DELETE | /api/professor/turmas/{id}/monitores/{usuarioId} | PROFESSOR | — | 204 | 18 |
 
 ## 3. Rota de estado da aula

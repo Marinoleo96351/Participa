@@ -37,6 +37,7 @@
     if (item.pagina === paginaAtual) link.setAttribute("aria-current", "page");
     link.append(window.ParticipaIcones.criar(item.icone, { classe: "app-nav-icon" }));
     link.append(elemento("span", "", item.rotulo));
+    if (item.pagina === "moderacao") link.dataset.moderacaoLink = "";
     return link;
   }
 
@@ -110,4 +111,21 @@
       link.removeAttribute("aria-disabled");
     }
   });
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const link = document.querySelector("[data-moderacao-link]");
+    if (!link) return;
+    try {
+      const { api } = await import("/js/api.js");
+      const total = await api("GET", "/api/moderacao/pendentes/contagem");
+      if (total > 0) {
+        const badge = elemento("span", "tag tag-accent app-nav-badge", String(total));
+        badge.setAttribute("aria-label", `${total} dúvidas pendentes`);
+        link.append(badge);
+        link.setAttribute("aria-label", `Moderação, ${total} dúvidas pendentes`);
+      }
+    } catch (falha) {
+      console.warn("Não foi possível atualizar a contagem da moderação.", falha);
+    }
+  }, { once: true });
 })();

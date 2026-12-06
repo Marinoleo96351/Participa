@@ -8,6 +8,11 @@ import org.springframework.stereotype.Component;
 public class DuvidaMapper {
 
     public DuvidaDTO toDTO(Duvida duvida, Usuario usuarioLogado, int apoios, boolean apoiadaPorMim) {
+        return toDTO(duvida, usuarioLogado, apoios, apoiadaPorMim, false);
+    }
+
+    public DuvidaDTO toDTO(Duvida duvida, Usuario usuarioLogado, int apoios, boolean apoiadaPorMim,
+                           boolean incluirTermoRetido) {
         boolean minha = duvida.getAutor().getId().equals(usuarioLogado.getId());
         return new DuvidaDTO(
                 duvida.getId(),
@@ -21,7 +26,7 @@ public class DuvidaMapper {
                 duvida.getTema() == null ? null : duvida.getTema().getId(),
                 duvida.isPosAula(),
                 duvida.getStatus().name(),
-                duvida.getTermoRetido(),
+                incluirTermoRetido ? duvida.getTermoRetido() : null,
                 duvida.getCriadaEm());
     }
 }
