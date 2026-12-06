@@ -99,4 +99,10 @@ public class Usuario {
     public void registrarOrientacaoVista(Instant instante) {
         if (orientacaoVistaEm == null) orientacaoVistaEm = instante;
     }
+
+    public void promoverAMonitor() {
+        if (perfil == Perfil.ESTUDANTE) {
+            perfil = Perfil.MONITOR;
+        }
+    }
 }

@@ -146,8 +146,12 @@ public class ModeracaoService {
         String email = emailBruto == null ? "" : emailBruto.trim();
         Usuario monitor = usuarioRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
-        if (monitor.getPerfil() != Perfil.MONITOR) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O usuário informado não tem perfil de monitor.");
+        if (monitor.getPerfil() == Perfil.PROFESSOR) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Um professor não pode ser monitor.");
+        }
+        if (monitor.getPerfil() == Perfil.ESTUDANTE) {
+            monitor.promoverAMonitor();
+            usuarioRepository.save(monitor);
         }
         if (!monitorRepository.existsByTurma_IdAndMonitor_Id(turmaId, monitor.getId())) {
             monitorRepository.save(new TurmaMonitor(turma, monitor));
