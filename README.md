@@ -1,5 +1,7 @@
 # Participa
 
+**Versão 1.0.0.**
+
 Aplicação web para participação anônima dos estudantes durante a aula (dúvidas, apoios e termômetro de compreensão). Ver `docs/plano-de-desenvolvimento.md` para o plano completo.
 
 ## Versões usadas
