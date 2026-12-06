@@ -3,6 +3,7 @@ package br.edu.utfpr.participa.duvida;
 import br.edu.utfpr.participa.aula.Aula;
 import br.edu.utfpr.participa.aula.AulaService;
 import br.edu.utfpr.participa.duvida.dto.DuvidaDTO;
+import br.edu.utfpr.participa.moderacao.TermoOfensivoRepository;
 import br.edu.utfpr.participa.usuario.Usuario;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,13 +28,15 @@ public class DuvidaService {
     private final DuvidaMapper duvidaMapper;
     private final AulaService aulaService;
     private final ApoioService apoioService;
+    private final TermoOfensivoRepository termoRepository;
 
     public DuvidaService(DuvidaRepository duvidaRepository, DuvidaMapper duvidaMapper, AulaService aulaService,
-                          ApoioService apoioService) {
+                          ApoioService apoioService, TermoOfensivoRepository termoRepository) {
         this.duvidaRepository = duvidaRepository;
         this.duvidaMapper = duvidaMapper;
         this.aulaService = aulaService;
         this.apoioService = apoioService;
+        this.termoRepository = termoRepository;
     }
 
     public Duvida enviar(Long aulaId, String textoBruto, boolean anonima, Usuario estudante) {
@@ -47,6 +50,11 @@ public class DuvidaService {
         }
         boolean posAula = verificarSituacaoEDeterminarPosAula(aula);
         Duvida duvida = new Duvida(aula, estudante, anonima, texto, StatusDuvida.PUBLICADA, posAula);
+        String textoNormalizado = texto.toLowerCase(java.util.Locale.ROOT);
+        termoRepository.findAllByOrderByTermoAsc().stream()
+                .filter(termo -> textoNormalizado.contains(termo.getTermo().toLowerCase(java.util.Locale.ROOT)))
+                .findFirst()
+                .ifPresent(termo -> duvida.reter(termo.getTermo()));
         return duvidaRepository.save(duvida);
     }
 

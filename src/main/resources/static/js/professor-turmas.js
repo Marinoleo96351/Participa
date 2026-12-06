@@ -154,7 +154,65 @@ async function iniciar() {
       selecionar.type = "button";
       selecionar.setAttribute("aria-expanded", String(turmaSelecionada?.id === turma.id));
       selecionar.addEventListener("click", () => carregarAulas(turma));
-      card.append(head, codigoLabel, codigo, link, selecionar);
+      const monitors = elemento("section", "teacher-monitors");
+      monitors.append(elemento("h3", "", "Monitores"));
+      const monitorsList = elemento("ul", "teacher-monitor-list");
+      const monitorForm = elemento("form", "teacher-monitor-form");
+      const monitorField = elemento("div", "field");
+      const monitorLabel = elemento("label", "", "Adicionar monitor por e-mail");
+      const monitorInput = elemento("input", "input");
+      monitorInput.type = "email";
+      monitorInput.required = true;
+      monitorInput.autocomplete = "email";
+      monitorInput.id = `monitor-email-${turma.id}`;
+      monitorInput.name = "email";
+      monitorLabel.htmlFor = monitorInput.id;
+      monitorField.append(monitorLabel, monitorInput);
+      const addMonitor = elemento("button", "btn btn-secondary", "Adicionar monitor");
+      addMonitor.type = "submit";
+      monitorForm.append(monitorField, addMonitor);
+      async function carregarMonitores() {
+        try {
+          const lista = await api("GET", `/api/professor/turmas/${encodeURIComponent(turma.id)}/monitores`);
+          monitorsList.replaceChildren();
+          if (!lista.length) monitorsList.append(elemento("li", "text-muted", "Nenhum monitor nesta turma."));
+          lista.forEach((monitor) => {
+            const item = elemento("li", "teacher-monitor-item");
+            item.append(elemento("span", "", `${monitor.nome} · ${monitor.email}`));
+            const remove = elemento("button", "btn btn-ghost", "Remover");
+            remove.type = "button";
+            remove.addEventListener("click", async () => {
+              remove.disabled = true;
+              try {
+                await api("DELETE", `/api/professor/turmas/${encodeURIComponent(turma.id)}/monitores/${encodeURIComponent(monitor.id)}`);
+                await carregarMonitores();
+              } catch (error) {
+                window.ParticipaUI.mostrarToast(error.message || "Não foi possível remover o monitor.");
+                remove.disabled = false;
+              }
+            });
+            item.append(remove);
+            monitorsList.append(item);
+          });
+        } catch (error) {
+          monitorsList.replaceChildren(elemento("li", "form-error", error.message || "Não foi possível carregar os monitores."));
+        }
+      }
+      monitorForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        addMonitor.disabled = true;
+        try {
+          await api("POST", `/api/professor/turmas/${encodeURIComponent(turma.id)}/monitores`, { email: monitorInput.value.trim() });
+          monitorInput.value = "";
+          window.ParticipaUI.mostrarToast("Monitor adicionado à turma.");
+          await carregarMonitores();
+        } catch (error) {
+          window.ParticipaUI.mostrarToast(error.message || "Não foi possível adicionar o monitor.");
+        } finally { addMonitor.disabled = false; }
+      });
+      monitors.append(monitorForm, monitorsList);
+      card.append(head, codigoLabel, codigo, link, selecionar, monitors);
+      void carregarMonitores();
       grade.append(card);
     }
   }

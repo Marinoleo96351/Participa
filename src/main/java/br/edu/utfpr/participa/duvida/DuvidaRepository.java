@@ -11,6 +11,8 @@ public interface DuvidaRepository extends JpaRepository<Duvida, Long> {
 
     List<Duvida> findByAulaId(Long aulaId);
 
+    long countByAulaIdAndStatus(Long aulaId, StatusDuvida status);
+
     // Participação da aula: só totais, nunca por estudante.
     long countByAulaId(Long aulaId);
 

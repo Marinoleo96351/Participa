@@ -100,6 +100,16 @@ public class Duvida {
         return termoRetido;
     }
 
+    public void moderar(StatusDuvida novoStatus) {
+        this.status = novoStatus;
+        this.termoRetido = novoStatus == StatusDuvida.PENDENTE ? this.termoRetido : null;
+    }
+
+    public void reter(String termo) {
+        this.status = StatusDuvida.PENDENTE;
+        this.termoRetido = termo;
+    }
+
     public boolean isPosAula() {
         return posAula;
     }
