@@ -6,7 +6,7 @@
       { pagina: "aula", rotulo: "Aula ao vivo", icone: "broadcast", href: "/pages/estudante/aula.html" },
       { pagina: "historico", rotulo: "Meu histórico", icone: "clock-counter-clockwise", href: "/pages/estudante/historico.html" },
       { pagina: "entrar-turma", rotulo: "Entrar em turma", icone: "users-three", href: "/entrar.html" },
-      { pagina: "ajuda", rotulo: "Ajuda", icone: "question", href: "/pages/estudante/ajuda.html" },
+      { pagina: "ajuda", rotulo: "Ajuda", icone: "question", href: "/orientacao.html?ajuda=1" },
       { pagina: "sair", rotulo: "Sair", icone: "sign-out", href: "/login.html", acao: "sair" }
     ],
     professor: [

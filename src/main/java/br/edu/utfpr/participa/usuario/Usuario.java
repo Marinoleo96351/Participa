@@ -95,4 +95,8 @@ public class Usuario {
     public void registrarAceiteTermo(Instant instante) {
         if (aceiteTermoEm == null) aceiteTermoEm = instante;
     }
+
+    public void registrarOrientacaoVista(Instant instante) {
+        if (orientacaoVistaEm == null) orientacaoVistaEm = instante;
+    }
 }

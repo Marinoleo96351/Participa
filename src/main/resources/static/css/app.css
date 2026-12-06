@@ -150,6 +150,24 @@ body {
 .access-hint { margin: 0; font-size: 12px; line-height: 1.45; }
 .access-submit { min-height: 44px; margin-top: 0; }
 .access-back { margin: 0; font-size: 13px; }
+.orientacao-page { width: min(680px, calc(100% - 32px)); }
+.orientacao-page[hidden] { display: none; }
+.orientacao-cabecalho { display: flex; align-items: center; }
+.orientacao-progresso-cabecalho { display: flex; align-items: center; gap: var(--space-6); width: 100%; }
+.orientacao-progresso-cabecalho h1 { margin: 0; font-size: 14px; font-weight: 500; }
+.orientacao-progresso { display: flex; gap: 6px; margin-left: auto; }
+.orientacao-progresso-traco { width: 22px; height: 3px; border-radius: 2px; background: var(--color-neutral-800); }
+.orientacao-progresso-traco[aria-current="step"] { background: var(--color-accent); }
+.orientacao-passo { display: grid; gap: var(--space-4); min-height: 250px; align-content: start; }
+.orientacao-icone { width: 36px; height: 36px; color: var(--color-accent); }
+.orientacao-passo h2 { margin: 0; font-size: 25px; }
+.orientacao-passo p { margin: 0; font-size: 16px; }
+.orientacao-tabela-wrap { width: 100%; overflow-x: auto; border-radius: var(--radius-md); }
+.orientacao-tabela { min-width: 440px; }
+.orientacao-acoes { display: flex; align-items: center; gap: var(--space-3); }
+.orientacao-acoes button { min-height: 44px; }
+.orientacao-pular { margin-left: auto; }
+.orientacao-acoes [hidden] { display: none; }
 .entry-code {
   min-height: 56px;
   font-size: 28px;
