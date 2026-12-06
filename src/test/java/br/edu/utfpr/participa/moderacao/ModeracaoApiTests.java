@@ -109,6 +109,45 @@ class ModeracaoApiTests {
                 .andExpect(jsonPath("$.ocultadas").value(1));
     }
 
+    @Test
+    void professorPromoveEstudanteExistenteAMonitorAoAdicionar() throws Exception {
+        Aula aula = criarAula();
+        Turma turma = aula.getTurma();
+        String emailEstudante = "estudante" + System.nanoTime() + "@alunos.utfpr.edu.br";
+        String corpoCadastro = objectMapper.writeValueAsString(
+                new CadastroTeste("Estudante Monitor", emailEstudante, SENHA, "ESTUDANTE"));
+        mockMvc.perform(post("/api/auth/cadastro").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(corpoCadastro))
+                .andExpect(status().isCreated());
+
+        MockHttpSession sessaoProfessor = logarComo(turma.getProfessor());
+        String corpoMonitor = objectMapper.writeValueAsString(new AdicionarMonitorTeste(emailEstudante));
+        mockMvc.perform(post("/api/professor/turmas/" + turma.getId() + "/monitores")
+                        .session(sessaoProfessor).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(corpoMonitor))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.email").value(emailEstudante));
+
+        Usuario promovido = usuarioRepository.findByEmailIgnoreCase(emailEstudante).orElseThrow();
+        org.assertj.core.api.Assertions.assertThat(promovido.getPerfil()).isEqualTo(Perfil.MONITOR);
+        org.assertj.core.api.Assertions.assertThat(
+                monitorRepository.existsByTurma_IdAndMonitor_Id(turma.getId(), promovido.getId())).isTrue();
+    }
+
+    @Test
+    void professorNaoPodeAdicionarOutroProfessorComoMonitor() throws Exception {
+        Aula aula = criarAula();
+        Turma turma = aula.getTurma();
+        Usuario outroProfessor = criarUsuario("Outro Professor", Perfil.PROFESSOR);
+        MockHttpSession sessaoProfessor = logarComo(turma.getProfessor());
+
+        String corpoMonitor = objectMapper.writeValueAsString(new AdicionarMonitorTeste(outroProfessor.getEmail()));
+        mockMvc.perform(post("/api/professor/turmas/" + turma.getId() + "/monitores")
+                        .session(sessaoProfessor).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(corpoMonitor))
+                .andExpect(status().isBadRequest());
+    }
+
     private Aula criarAula() {
         Usuario professor = criarUsuario("Professor", Perfil.PROFESSOR);
         Turma turma = turmaRepository.save(new Turma("Turma de teste", codigoUnico(), professor,
@@ -137,4 +176,8 @@ class ModeracaoApiTests {
     }
 
     private record LoginTeste(String email, String senha) { }
+
+    private record CadastroTeste(String nome, String email, String senha, String perfil) { }
+
+    private record AdicionarMonitorTeste(String email) { }
 }
