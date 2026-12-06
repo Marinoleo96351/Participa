@@ -14,10 +14,12 @@
       { pagina: "aula", rotulo: "Aula ao vivo", icone: "broadcast", href: "/professor/aula.html" },
       { pagina: "painel", rotulo: "Painel por tema", icone: "kanban", href: "/pages/professor/painel.html" },
       { pagina: "moderacao", rotulo: "Moderação", icone: "shield-check", href: "/pages/professor/moderacao.html" },
-      { pagina: "resumo", rotulo: "Resumo", icone: "file-text", href: "/pages/professor/resumo.html" }
+      { pagina: "resumo", rotulo: "Resumo", icone: "file-text", href: "/pages/professor/resumo.html" },
+      { pagina: "sair", rotulo: "Sair", icone: "sign-out", href: "/login.html", acao: "sair" }
     ],
     monitor: [
-      { pagina: "moderacao", rotulo: "Moderação", icone: "shield-check", href: "/pages/monitor/moderacao.html" }
+      { pagina: "moderacao", rotulo: "Moderação", icone: "shield-check", href: "/pages/monitor/moderacao.html" },
+      { pagina: "sair", rotulo: "Sair", icone: "sign-out", href: "/login.html", acao: "sair" }
     ]
   };
 
