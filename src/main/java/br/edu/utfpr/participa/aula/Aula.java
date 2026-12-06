@@ -63,6 +63,11 @@ public class Aula {
         this.encerradaEm = agora;
     }
 
+    // Passagem de POS_AULA para ENCERRADA (usada pela tarefa do resumo).
+    public void finalizar() {
+        this.situacao = SituacaoAula.ENCERRADA;
+    }
+
     public Long getId() {
         return id;
     }
