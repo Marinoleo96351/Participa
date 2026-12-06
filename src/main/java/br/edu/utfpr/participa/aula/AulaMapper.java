@@ -1,10 +1,18 @@
 package br.edu.utfpr.participa.aula;
 
 import br.edu.utfpr.participa.aula.dto.AulaDTO;
+import br.edu.utfpr.participa.resumo.ResumoAula;
+import br.edu.utfpr.participa.resumo.ResumoAulaRepository;
 import org.springframework.stereotype.Component;
 
 @Component
 public class AulaMapper {
+
+    private final ResumoAulaRepository resumoRepository;
+
+    public AulaMapper(ResumoAulaRepository resumoRepository) {
+        this.resumoRepository = resumoRepository;
+    }
 
     public AulaDTO toDTO(Aula aula) {
         return new AulaDTO(
@@ -15,6 +23,8 @@ public class AulaMapper {
                 aula.getData(),
                 aula.getSituacao().name(),
                 aula.getPrazoPosAula(),
-                null);
+                resumoRepository.findByAulaId(aula.getId())
+                        .map(ResumoAula::getEmailEnviadoEm)
+                        .orElse(null));
     }
 }
