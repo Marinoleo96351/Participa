@@ -1,5 +1,4 @@
-
-ame: CI
+name: CI
 
 on:
   pull_request:
@@ -37,19 +36,17 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Criar application-test.properties (não versionado)
+      - name: Criar application-test.properties (nao versionado)
         run: |
-          cat > src/main/resources/application-test.properties <<'PROPS'
-          spring.datasource.url=jdbc:postgresql://localhost:5432/participa_test
-          spring.datasource.username=postgres
-          spring.datasource.password=postgres
+          printf 'spring.datasource.url=jdbc:postgresql://localhost:5432/participa_test\nspring.datasource.username=postgres\nspring.datasource.password=postgres\n\nspring.flyway.out-of-order=true\nspring.flyway.locations=classpath:db/migration\n' > src/main/resources/application-test.properties
 
-          spring.flyway.out-of-order=true
-          spring.flyway.locations=classpath:db/migration
-          PROPS
+      - name: Build e testes
+        run: |
+          chmod +x ./mvnw
+          printf 'spring.datasource.url=jdbc:postgresql://localhost:5432/participa_test\nspring.datasource.username=postgres\nspring.datasource.password=postgres\n\nspring.flyway.out-of-order=true\nspring.flyway.locations=classpath:db/migration\n' > src/main/resources/application-test.properties
 
       - name: Build e testes
         run: |
           chmod +x ./mvnw
           ./mvnw -B test
-EOF
+YAMLEOF
