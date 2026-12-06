@@ -94,7 +94,7 @@ class ResumoApiTests {
         professor.registrarAceiteTermo(Instant.now());
         usuarioRepository.save(professor);
         Turma turma = turmaRepository.save(new Turma(
-                "Turma " + prefixo, prefixo + (System.nanoTime() % 100000), professor,
+                "Turma " + prefixo, prefixo + (System.nanoTime() % 10000), professor,
                 LocalDate.now().plusMonths(1)));
         Aula aula = new Aula(turma, 1, "Aula " + prefixo, LocalDate.now(), SituacaoAula.ABERTA);
         Instant agora = Instant.now();
