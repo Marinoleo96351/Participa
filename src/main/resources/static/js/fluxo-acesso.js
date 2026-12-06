@@ -30,7 +30,7 @@ export async function abrirDestinoDoUsuario(usuario, { pularPaginasProvisorias =
     return;
   }
   if (usuario.perfil === "MONITOR") {
-    window.location.assign("/moderacao.html");
+    window.location.assign("/pages/monitor/moderacao.html");
     return;
   }
 
