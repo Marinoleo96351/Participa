@@ -70,6 +70,12 @@ public class EuController {
         privacidadeService.aceitarTermo(principal.getUsuario());
     }
 
+    @PostMapping("/orientacao-vista")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void registrarOrientacaoVista(@AuthenticationPrincipal ParticipaUserDetails principal) {
+        privacidadeService.registrarOrientacaoVista(principal.getUsuario());
+    }
+
     @DeleteMapping("/turmas/{id}/contribuicoes")
     ExclusaoContribuicoesDTO excluirContribuicoes(@PathVariable Long id,
                                                    @AuthenticationPrincipal ParticipaUserDetails principal) {

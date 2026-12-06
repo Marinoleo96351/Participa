@@ -58,6 +58,15 @@ public class PrivacidadeService {
     }
 
     @Transactional
+    public void registrarOrientacaoVista(Usuario usuarioDaSessao) {
+        Usuario usuario = usuarioRepository.findById(usuarioDaSessao.getId())
+                .orElseThrow(() -> new IllegalStateException("Usuário da sessão não encontrado."));
+        Instant instante = usuario.getOrientacaoVistaEm() == null ? Instant.now() : usuario.getOrientacaoVistaEm();
+        usuario.registrarOrientacaoVista(instante);
+        usuarioDaSessao.registrarOrientacaoVista(instante);
+    }
+
+    @Transactional
     public int excluirContribuicoes(Long turmaId, Usuario usuario) {
         if (usuario.getPerfil() != Perfil.ESTUDANTE) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Somente estudantes podem excluir contribuições.");

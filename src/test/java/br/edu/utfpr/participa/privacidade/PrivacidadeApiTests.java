@@ -95,6 +95,26 @@ class PrivacidadeApiTests {
     }
 
     @Test
+    void orientacaoVistaRegistraUmaUnicaVez() throws Exception {
+        Usuario estudante = usuario("Estudante", Perfil.ESTUDANTE, emailEstudante(), true);
+        MockHttpSession sessao = logarComo(estudante);
+
+        mockMvc.perform(post("/api/eu/orientacao-vista").session(sessao).with(csrf()))
+                .andExpect(status().isNoContent());
+        Instant primeiroRegistro = usuarioRepository.findById(estudante.getId()).orElseThrow().getOrientacaoVistaEm();
+        assertThat(primeiroRegistro).isNotNull();
+
+        mockMvc.perform(post("/api/eu/orientacao-vista").session(sessao).with(csrf()))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/eu").session(sessao))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orientacaoVista").value(true));
+
+        assertThat(usuarioRepository.findById(estudante.getId()).orElseThrow().getOrientacaoVistaEm())
+                .isEqualTo(primeiroRegistro);
+    }
+
+    @Test
     void excluirContribuicoesApagaSoDoUsuarioENaTurmaEscolhida() throws Exception {
         Usuario professor = usuario("Professor", Perfil.PROFESSOR, emailProfessor(), true);
         Usuario estudante = usuario("Estudante", Perfil.ESTUDANTE, emailEstudante(), true);
