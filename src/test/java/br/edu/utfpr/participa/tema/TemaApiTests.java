@@ -149,7 +149,7 @@ class TemaApiTests {
 
     private Aula criarAula(Usuario professor, String prefixo) {
         Turma turma = turmaRepository.save(new Turma(
-                "Turma " + prefixo, prefixo + (System.nanoTime() % 100000), professor,
+                "Turma " + prefixo, prefixo + (System.nanoTime() % 10000), professor,
                 LocalDate.now().plusMonths(1)));
         return aulaRepository.save(new Aula(turma, 1, "Aula " + prefixo, LocalDate.now(), SituacaoAula.ABERTA));
     }
